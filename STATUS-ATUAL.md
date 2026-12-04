@@ -1,5 +1,11 @@
 # STATUS-ATUAL — Imagine Sites Engine
 
+## 03/12/2026 — recibo AI Agents integrado à renderização e ao handoff
+
+Nova candidata sobre R44 (`985cae7d48e3b59c3c835fd1ad93b02357de7731`), consumindo Agents #492 (`b0e821fbe49d259a507908d3371c2ce8b426a15e`). Fábrica preserva a tarefa histórica; consumidor valida o recibo separado, compara o hash preparado independentemente e reaproveita renderer e handoff. Testes locais: 94 condições do consumidor e 19 de integração com dois processos PHP, SQLite persistente e HTML lido por HTTP loopback; uma chamada ao transporte fictício após replay. [Contrato e limites](docs/ONEPAGE-AGENTS-PROVIDER-RECEIPT.md).
+
+O código de prévia/CAS/aceite R44 permanece inalterado. Não houve chamada ao provedor real ou implantação; a fonte editorial operacional do Portal e o serviço autenticado continuam pendentes. CI PHP 8.3/8.4 configurada nesta candidata; o resultado da HEAD será registrado na PR.
+
 ## 24/11/2026 — OnePage R44: pin CAS e bytes observados por HTTP local (NO-GO)
 
 Base #647 `90967214a94c69e815286f00697a8623421b6aed` 4/4 SUCCESS. Reutiliza a origem HTTP de R04 extraída sem modificar o contrato e o pin SQL comprometido em R42 no mesmo pedido fictício. Nova composição observa bytes reais duas vezes, nega outras sessões de fixture e leitores SQL antes de GET quando RLS não permite pin, detecta troca da origem entre GETs mesmo com recibo e release constantes; readback não altera histórico. R04 é reexecutado por causa da extração. Não é clique autenticado, fonte editorial oficial, publicação ou autoridade operacional. Portal #1118 5/5; Landing #1088 e Agents #490 independentes. CI a verificar na HEAD; #38 NO-GO.
