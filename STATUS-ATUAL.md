@@ -1,5 +1,11 @@
 # STATUS-ATUAL — Imagine Sites Engine
 
+## 03/12/2026 — executor privado do worker AI Agents
+
+Novo `OnepageProviderProcessCandidate` sobre Sites #649 (`f7b4a4035963d599bbd87194fb9e39b430825313`): a closure do consumidor passa a ter um executor reutilizável para o CLI Agents fixo, com quatro variáveis explícitas, nenhum ambiente herdado, I/O limitado e prazo padrão de 45 segundos. O supervisor encerra o filho em falha e nunca repete a chamada; mantém o ledger e a reconciliação no Agents. [Uso e limites](docs/ONEPAGE-AGENTS-PROVIDER-RECEIPT.md).
+
+A base #649 passou em PHP 8.3/8.4, com 146 verificações por versão no [run 47252282935](https://github.com/rafhael100/imagine-sites/actions/runs/47252282935). A dependência Agents #492 `b0e821fbe49d259a507908d3371c2ce8b426a15e` passou com 187 por versão no [run 47251611350](https://github.com/rafhael100/imagine-ai-agents/actions/runs/47251611350). O teste novo passou localmente em PHP 8.4.27 com 23 verificações e sete subprocessos, incluindo CLI real desabilitado e ledger intacto; revisão independente sem bloqueador. Resultados da CI na HEAD serão registrados na PR. Fonte editorial Portal e host autenticado permanecem dependências operacionais; não houve chamada API, implantação ou publicação.
+
 ## 03/12/2026 — recibo AI Agents integrado à renderização e ao handoff
 
 Nova candidata sobre R44 (`985cae7d48e3b59c3c835fd1ad93b02357de7731`), consumindo Agents #492 (`b0e821fbe49d259a507908d3371c2ce8b426a15e`). Fábrica preserva a tarefa histórica; consumidor valida o recibo separado, compara o hash preparado independentemente e reaproveita renderer e handoff. Testes locais: 94 condições do consumidor e 19 de integração com dois processos PHP, SQLite persistente e HTML lido por HTTP loopback; uma chamada ao transporte fictício após replay. [Contrato e limites](docs/ONEPAGE-AGENTS-PROVIDER-RECEIPT.md).
