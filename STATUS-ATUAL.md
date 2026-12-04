@@ -1,5 +1,11 @@
 # STATUS-ATUAL — Imagine Sites Engine
 
+## 04/12/2026 — recuperar resultado Agents sem habilitar o provedor
+
+Continuação da Sites #650 (`e06906a525ab824a785d5997408e8f2be79f6e02`): `OnepageProviderProcessCandidate::recover` liga o leitor de recibos Agents #493 (`cbfdc23589b5c5acd29cff7b42e33448b9ad153a`) ao consumidor existente, com somente modelo e caminho do ledger no ambiente explícito. Reutiliza o supervisor e a validação da copy; não passa chave/flag, não chama geração quando falta resultado e não repete tentativas incertas. [Uso e limites](docs/ONEPAGE-AGENTS-PROVIDER-RECEIPT.md).
+
+Verificação local PHP 8.4.27: **23 condições novas e 23 da regressão do supervisor aprovadas**. O recibo recuperado gera o mesmo HTML, e ausência/reconciliação não causam fallback; o contador mantém uma única tentativa simulada. CI PHP 8.3/8.4 fixa o commit Agents que contém o leitor; resultados da HEAD serão registrados na PR. Nenhuma alteração do Portal, credencial real, chamada API, merge, implantação ou publicação nesta candidata.
+
 ## 03/12/2026 — executor privado do worker AI Agents
 
 Novo `OnepageProviderProcessCandidate` sobre Sites #649 (`f7b4a4035963d599bbd87194fb9e39b430825313`): a closure do consumidor passa a ter um executor reutilizável para o CLI Agents fixo, com quatro variáveis explícitas, nenhum ambiente herdado, I/O limitado e prazo padrão de 45 segundos. O supervisor encerra o filho em falha e nunca repete a chamada; mantém o ledger e a reconciliação no Agents. [Uso e limites](docs/ONEPAGE-AGENTS-PROVIDER-RECEIPT.md).

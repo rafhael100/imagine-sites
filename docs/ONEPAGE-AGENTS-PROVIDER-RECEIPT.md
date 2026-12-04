@@ -1,6 +1,6 @@
 # OnePage: do recibo AI Agents à prévia do pedido
 
-03/12/2026. Candidata sobre Sites R44, `985cae7d48e3b59c3c835fd1ad93b02357de7731`, com AI Agents #492 fixado em `b0e821fbe49d259a507908d3371c2ce8b426a15e`.
+Base inicial de 03/12/2026 sobre Sites R44, `985cae7d48e3b59c3c835fd1ad93b02357de7731`, com AI Agents #492 (`b0e821fbe49d259a507908d3371c2ce8b426a15e`). A atualização de recuperação de 04/12/2026 parte da Sites #650 e exige [Agents #493](https://github.com/rafhael100/imagine-ai-agents/pull/493), fixado em `cbfdc23589b5c5acd29cff7b42e33448b9ad153a` na sua CI.
 
 ## Implementação
 
@@ -68,6 +68,29 @@ O executor só devolve conteúdo após saída zero, stdout não vazio e stderr v
 
 Esse adaptador não implementa autenticação de rede, isolamento do kernel, pin criptográfico do checkout nem configuração de serviços. O executável, seu carregador PHP e a árvore instalada pertencem ao host confiável. Se o host precisar de configuração especial de PHP, deve fornecê-la em um executável/wrapper confiável explícito; `PHPRC`, `PHP_INI_SCAN_DIR` e variáveis do carregador não são herdadas do Sites. O wrapper deve substituir seu processo com `exec`, sem filhos ou processos em segundo plano: o supervisor controla o PID direto, não uma árvore arbitrária de processos.
 
+## Recuperação de resultado sem chave do provedor
+
+Atualização de 04/12/2026 sobre Sites #650: `OnepageProviderProcessCandidate::recover` fornece uma segunda porta para o mesmo consumidor. Ela executa apenas `tools/onepage_responses_read_result.php receipt`, usando o leitor de ledger do Agents. Essa operação não chama o executável de geração.
+
+```php
+$trustedReadEnvironment = [
+    'IMAGINE_ONEPAGE_PROVIDER_MODEL' => $expectedModel,
+    'IMAGINE_ONEPAGE_PROVIDER_DB' => $trustedLedgerPath,
+];
+
+$providerWorker = static fn(string $task, string $model): string =>
+    ProviderProcess::recover($task, $model, $trustedAgentsCheckout,
+        $trustedPhpExecutable, $trustedReadEnvironment);
+```
+
+A closure substitui a porta de worker no mesmo `OnepageProviderCopyCandidate::execute`; o preparador continua usando a Boundary do Agents fixado. O consumidor ainda confere todos os vínculos e gera o mesmo HTML a partir do recibo recuperado. Não precisa receber chave nem flag de habilitação para essa operação.
+
+O ambiente de recuperação aceita exatamente modelo e caminho absoluto do banco, sem herança do processo pai. O supervisor compartilhado conserva os limites de entrada/saída e o encerramento em falha, com prazo padrão de cinco segundos para leitura. A recuperação exige os bytes da tarefa original e o mesmo ledger persistente.
+
+`recover` devolve os bytes exatos do recibo concluído. Propaga somente as combinações canônicas de `ONEPAGE_PROVIDER_RECONCILIATION_REQUIRED`/saída 2 e `ONEPAGE_PROVIDER_RESULT_NOT_FOUND`/saída 3; outras falhas viram `ONEPAGE_PROVIDER_PROCESS_DENIED`. O consumidor externo continua convertendo falhas de qualquer porta em sua recusa uniforme `ONEPAGE_PROVIDER_COPY_DENIED`.
+
+Ausência ou falha de recuperação nunca inicia `run`, muda a referência de tarefa ou cria outro ledger. Uma eventual nova geração é uma operação distinta do host, sujeita à autorização e ao orçamento próprios. Tentativas incertas continuam exigindo reconciliação; o leitor não inventa resultados nem apaga claims.
+
 ## Verificação
 
 O teste `onepage-provider-copy-offline.php` verifica **94 condições** do consumidor, incluindo chaves duplicadas, tarefa trocada, revisão alterada, hash do pedido divergente, modelo incorreto, excesso de tokens, copy imprópria e preflight antes do worker.
@@ -87,9 +110,12 @@ php tests/onepage-provider-copy-offline.php
 IMAGINE_AGENTS_CHECKOUT=/caminho/do/checkout-pinado php tests/onepage-provider-agents-integration.php
 php tests/onepage-review-handoff-offline.php
 IMAGINE_AGENTS_CHECKOUT=/caminho/do/checkout-pinado php tests/onepage-provider-process-offline.php
+IMAGINE_AGENTS_CHECKOUT=/caminho/do/checkout-pinado php tests/onepage-provider-recovery-offline.php
 ```
 
 O teste específico do executor passou localmente em PHP 8.4.27 com **23 verificações e sete subprocessos**: ambiente isolado, timeout com PID encerrado e recolhido, stdout/stderr excessivos, reconciliação sem retry, código de saída incorreto e CLI Agents verdadeiro desabilitado com ledger intacto. Também verifica preflights sem iniciar processos e ocultação de tarefa/ambiente nos argumentos de exceções. Os casos de sucesso e falha controlada usam scripts fictícios temporários. Não chama a API nem habilita o transporte real; não substitui a prova anterior de renderer, ledger e HTTP. A CI específica executa o mesmo teste em PHP 8.3 e 8.4.
+
+A verificação de recuperação usa o reader CLI real do Agents sobre um resultado preparado pelo worker existente com transporte fictício, e compara o recibo/HTML com os originais. Em PHP 8.4.27 local passaram **23 verificações novas e 23 da regressão do supervisor**. O teste do executor é reexecutado porque ambos os caminhos compartilham o supervisor; as demais verificações anteriores não precisam ser repetidas para esse recorte. A CI de recuperação fixa o commit Agents que contém o leitor, e seus resultados são registrados na PR.
 
 ## Limite operacional concreto
 

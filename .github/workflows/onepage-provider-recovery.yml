@@ -1,0 +1,53 @@
+name: OnePage provider result recovery
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - 'feat/onepage-provider-process-adapter-2026-12-03'
+    paths:
+      - 'src/Production/OnepageProviderProcessCandidate.php'
+      - 'tests/onepage-provider-recovery-offline.php'
+      - 'tests/onepage-provider-process-offline.php'
+      - '.github/workflows/onepage-provider-recovery.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sites-onepage-provider-recovery-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  provider-recovery:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: sites
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: rafhael100/imagine-ai-agents
+          ref: cbfdc23589b5c5acd29cff7b42e33448b9ad153a
+          path: agents
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite, dom
+          coverage: none
+      - name: Verify read-only recovery and shared process supervisor
+        working-directory: sites
+        env:
+          IMAGINE_AGENTS_CHECKOUT: ${{ github.workspace }}/agents
+        run: |
+          set -euo pipefail
+          git -C ../agents rev-parse HEAD
+          php -l src/Production/OnepageProviderProcessCandidate.php
+          php -l tests/onepage-provider-recovery-offline.php
+          php tests/onepage-provider-process-offline.php
+          php tests/onepage-provider-recovery-offline.php
