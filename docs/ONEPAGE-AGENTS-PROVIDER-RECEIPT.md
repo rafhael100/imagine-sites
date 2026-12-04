@@ -23,7 +23,7 @@ $result = OnepageProviderCopyCandidate::execute(
 );
 ```
 
-As closures são dependências privadas do serviço, não campos enviados pelo cliente. A produção deverá ligá-las ao serviço autenticado com a identidade e o orçamento apropriados. O consumidor não cria credenciais nem autentica o transporte pela aparência do JSON.
+As closures são dependências privadas do serviço, não campos enviados pelo cliente. O executor descrito abaixo fornece a chamada do worker para um host que instale os dois componentes. O serviço operacional ainda precisa fornecer identidade, autorização e orçamento próprios. O consumidor não cria credenciais nem autentica o transporte pela aparência do JSON.
 
 | Retorno | Uso |
 | --- | --- |
@@ -34,6 +34,39 @@ As closures são dependências privadas do serviço, não campos enviados pelo c
 | `evidence` | Vínculos do pedido, hashes e metadados técnicos, sem autorização comercial. |
 
 Os bytes editoriais e do HTML alimentam o `OnepageReviewHandoffCandidate` já existente. Os componentes R44 de prévia, releitura, CAS e aceite não foram substituídos.
+
+## Executor de subprocesso no host confiável
+
+`OnepageProviderProcessCandidate` liga a closure do consumidor ao executável fixo `tools/onepage_responses_process_worker.php`. A configuração vem do serviço, nunca do briefing ou de parâmetros da requisição do cliente. O host deve instalar uma revisão verificada do Agents em diretório protegido e fornecer um executável PHP absoluto e confiável.
+
+```php
+use Imagine\Agents\Integration\OnepageResponsesStructuredBoundary as Boundary;
+use Imagine\Sites\Production\OnepageProviderProcessCandidate as ProviderProcess;
+
+// Caminhos, ambiente e modelo são configuração privada já validada pelo host.
+require_once $trustedAgentsCheckout.'/src/Integration/OnepageResponsesStructuredBoundary.php';
+
+$prepareRequest = static fn(string $task, string $model): string =>
+    Boundary::request($task, $model);
+$providerWorker = static fn(string $task, string $model): string =>
+    ProviderProcess::run($task, $model, $trustedAgentsCheckout,
+        $trustedPhpExecutable, $trustedWorkerEnvironment);
+```
+
+O array de ambiente exige exatamente quatro nomes; nomes adicionais são recusados. Nenhuma variável do processo pai é herdada pelo worker.
+
+| Variável privada | Contrato |
+| --- | --- |
+| `IMAGINE_ONEPAGE_PROVIDER_ENABLED` | `0` ou `1` explícito. O adaptador nunca habilita implicitamente. |
+| `IMAGINE_ONEPAGE_PROVIDER_MODEL` | Deve coincidir com o modelo esperado pelo consumidor. |
+| `IMAGINE_ONEPAGE_PROVIDER_DB` | Caminho absoluto para o ledger persistente privado do Agents; necessário quando habilitado. |
+| `IMAGINE_ONEPAGE_PROVIDER_API_KEY` | Segredo exclusivo do worker; necessário quando habilitado, nunca incluído na tarefa ou nos logs. |
+
+O processo recebe a tarefa pelo stdin, com no máximo 2.048 bytes. O stdout aceita até 8.192 bytes; stderr é limitado a 256 bytes. O comando usa vetor de argumentos, sem interpolação em shell. O prazo monotônico padrão é 45 segundos, acomodando os 30 segundos máximos do transporte e as esperas SQLite. O host pode selecionar entre 50 e 60.000 ms; encurtar esse prazo pode interromper uma chamada cujo resultado ficará pendente de reconciliação.
+
+O executor só devolve conteúdo após saída zero, stdout não vazio e stderr vazio. Preserva apenas as recusas canônicas `ONEPAGE_PROVIDER_DISABLED` e `ONEPAGE_PROVIDER_RECONCILIATION_REQUIRED`, com o código de saída e a combinação de streams correspondentes. As demais falhas são `ONEPAGE_PROVIDER_PROCESS_DENIED`, sem stderr bruto, payload ou exceção anterior. Em timeout, limite excedido ou interrupção, encerra o filho e não repete a execução. O ledger pertence ao Agents; uma claim iniciada sem recibo concluído exige reconciliação.
+
+Esse adaptador não implementa autenticação de rede, isolamento do kernel, pin criptográfico do checkout nem configuração de serviços. O executável, seu carregador PHP e a árvore instalada pertencem ao host confiável. Se o host precisar de configuração especial de PHP, deve fornecê-la em um executável/wrapper confiável explícito; `PHPRC`, `PHP_INI_SCAN_DIR` e variáveis do carregador não são herdadas do Sites. O wrapper deve substituir seu processo com `exec`, sem filhos ou processos em segundo plano: o supervisor controla o PID direto, não uma árvore arbitrária de processos.
 
 ## Verificação
 
@@ -53,7 +86,10 @@ A fixture de HTTP usa sessões fictícias e nega a sessão incorreta. O transpor
 php tests/onepage-provider-copy-offline.php
 IMAGINE_AGENTS_CHECKOUT=/caminho/do/checkout-pinado php tests/onepage-provider-agents-integration.php
 php tests/onepage-review-handoff-offline.php
+IMAGINE_AGENTS_CHECKOUT=/caminho/do/checkout-pinado php tests/onepage-provider-process-offline.php
 ```
+
+O teste específico do executor passou localmente em PHP 8.4.27 com **23 verificações e sete subprocessos**: ambiente isolado, timeout com PID encerrado e recolhido, stdout/stderr excessivos, reconciliação sem retry, código de saída incorreto e CLI Agents verdadeiro desabilitado com ledger intacto. Também verifica preflights sem iniciar processos e ocultação de tarefa/ambiente nos argumentos de exceções. Os casos de sucesso e falha controlada usam scripts fictícios temporários. Não chama a API nem habilita o transporte real; não substitui a prova anterior de renderer, ledger e HTTP. A CI específica executa o mesmo teste em PHP 8.3 e 8.4.
 
 ## Limite operacional concreto
 
