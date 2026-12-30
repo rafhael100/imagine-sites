@@ -88,6 +88,8 @@ final class InertPreviewAudit
             if (!in_array($link, [
                 '<a href="#beneficios">',
                 '<a href="#sobre">',
+                '<a href="#privacidade">',
+                '<a href="#preferencias">',
                 '<a class="btn" href="#contato">',
             ], true)) {
                 return ['nonlocal_navigation'];
@@ -116,6 +118,7 @@ final class InertPreviewAudit
             'Prévia demonstrativa: formulários e envio de dados permanecem desabilitados.')) {
             return ['missing_inert_preview_disclaimer'];
         }
+        if (!PrivacyNotice::present($html)) return ['missing_or_invalid_privacy'];
         return [];
     }
 

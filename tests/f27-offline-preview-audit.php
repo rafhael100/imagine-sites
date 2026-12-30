@@ -58,6 +58,10 @@ f27Assert(InertPreviewAudit::isSafe($escaped->html),
 
 $base = $original->html;
 $mutations = [
+    'missing policy' => str_replace('id="privacidade"','id="other"',$base),
+    'missing preferences' => str_replace('Preferências de cookies','Cookies',$base),
+    'duplicate privacy section' => str_replace('</footer>','<div id="privacidade"></div></footer>',$base),
+    'misleading optional claim' => str_replace('não grava cookies','instala cookies',$base),
     'external navigation' => str_replace('href="#contato"','href="https://invalid.example/track"',$base),
     'remote stylesheet' => str_replace('</head>','<link rel="stylesheet" href="https://invalid.example/a.css"></head>',$base),
     'meta refresh' => str_replace('</head>','<meta http-equiv="refresh" content="0;url=https://invalid.example"></head>',$base),

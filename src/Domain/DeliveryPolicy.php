@@ -17,6 +17,7 @@ final class DeliveryPolicy
         string $observedDigest,
         bool $healthVerified,
         bool $checklistComplete,
+        ?PrivacyReview $privacy = null,
     ): PolicyDecision {
         $reasons = [];
         if (!$preflight->allowed) $reasons[] = 'preflight_blocked';
@@ -26,6 +27,7 @@ final class DeliveryPolicy
         }
         if (!$healthVerified) $reasons[] = 'health_unverified';
         if (!$checklistComplete) $reasons[] = 'checklist_incomplete';
+        if (!$privacy?->covers($manifest)) $reasons[] = 'privacy_review_missing_or_stale';
         return new PolicyDecision($reasons === [], $reasons);
     }
 }

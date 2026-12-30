@@ -115,7 +115,8 @@ testIt(!(new SiteProjectAdmission(new TestCommercialSource()))->evaluate($otherC
 
 $brief=new SiteBrief('onepage','Empresa Demonstração','Seu projeto digital em destaque',
     'Conteúdo fictício para testar a criação de páginas em segurança.',
-    'Conhecer proposta',['Layout responsivo','Conteúdo estruturado']);
+    'Conhecer proposta',['Layout responsivo','Conteúdo estruturado'],
+    new \Imagine\Sites\Production\PrivacyNotice('Empresa Demonstração','dados@empresa.example.test'));
 $renderer=new StaticSiteRenderer();
 $artifact=$renderer->render($brief);
 $manifest=new ReleaseManifest('tenant-demo-001','site-demo-001','release-e2e-001',$artifact->digest);
@@ -183,12 +184,21 @@ $pipeline->verify($published,$origin,true);
 testIt($published->status()==='verified','origin bytes match exact fictional approved release');
 testIt($published->observedDigest()===$artifact->digest,
     'technical observation references identical release hash');
+$visual=['desktop'=>$artifact->digest,'mobile'=>$artifact->digest];
+$privacy=\Imagine\Sites\Domain\PrivacyReview::inspect($manifest,$brief,$artifact,$visual);
+testIt($privacy!==null,'privacy audit linked to the exact inert artifact');
+testIt(!$privacy->covers(new ReleaseManifest('tenant-other',$manifest->siteRef,$manifest->releaseRef,$artifact->digest)),
+    'cannot reuse privacy evidence across tenants');
+testIt(!$privacy->covers(new ReleaseManifest($manifest->tenantRef,$manifest->siteRef,'new-release',$artifact->digest)),
+    'a new release needs new evidence');
+testIt(\Imagine\Sites\Domain\PrivacyReview::inspect($manifest,$brief,$artifact,['desktop'=>$artifact->digest])===null,
+    'desktop alone cannot grant readiness');
 $eligible=DeliveryPolicy::evaluate($manifest,$preflight,
-    $published->status()==='verified',$published->observedDigest()??'',true,true);
+    $published->status()==='verified',$published->observedDigest()??'',true,true,$privacy);
 testIt($eligible->allowed,'all fictional prerequisites grant technical delivery eligibility only');
-testIt(!DeliveryPolicy::evaluate($manifest,$preflight,true,$artifact->digest,false,true)->allowed,
+testIt(!DeliveryPolicy::evaluate($manifest,$preflight,true,$artifact->digest,false,true,$privacy)->allowed,
     'missing independent site health blocks delivery eligibility');
-testIt(!DeliveryPolicy::evaluate($manifest,$preflight,true,$artifact->digest,true,false)->allowed,
+testIt(!DeliveryPolicy::evaluate($manifest,$preflight,true,$artifact->digest,true,false,$privacy)->allowed,
     'missing formal checklist blocks delivery eligibility');
 
 $wrongSite=new ReleaseManifest('tenant-other-002','site-demo-001','release-e2e-001',$artifact->digest);

@@ -52,7 +52,7 @@ check(!DeliveryPolicy::evaluate($manifest,$pass,false,str_repeat('a',64),true,tr
 check(!DeliveryPolicy::evaluate($manifest,$pass,true,str_repeat('b',64),true,true)->allowed, 'wrong version cannot deliver');
 check(!DeliveryPolicy::evaluate($manifest,$pass,true,str_repeat('a',64),false,true)->allowed, 'missing health cannot deliver');
 check(!DeliveryPolicy::evaluate($manifest,$pass,true,str_repeat('a',64),true,false)->allowed, 'missing checklist cannot deliver');
-check(DeliveryPolicy::evaluate($manifest,$pass,true,str_repeat('a',64),true,true)->allowed, 'complete synthetic delivery eligibility (NOT official ENTREGUE)');
+check(!DeliveryPolicy::evaluate($manifest,$pass,true,str_repeat('a',64),true,true)->allowed, 'checklist alone cannot replace a privacy review');
 $t0 = new DateTimeImmutable('2026-11-08T12:00:00Z');
 $deadline = new LeadDeadline($t0);
 check($deadline->initialEnd->format('Y-m-d H:i:s')==='2026-11-11 12:00:00','72h initial window');

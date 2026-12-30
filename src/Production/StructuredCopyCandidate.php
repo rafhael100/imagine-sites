@@ -27,6 +27,7 @@ final class StructuredCopyCandidate
         string $officialBrand,
         array $candidate,
         int $maxBytes = 4096,
+        ?PrivacyNotice $privacy = null,
     ): SiteBrief {
         if ($maxBytes < 512 || $maxBytes > 32768) {
             throw new InvalidArgumentException('Invalid synthetic output size budget.');
@@ -69,6 +70,7 @@ final class StructuredCopyCandidate
                 $candidate['description'],
                 $candidate['callToAction'],
                 $benefits,
+                $privacy,
             );
         } catch (InvalidArgumentException $e) {
             throw new DomainException('invalid_ai_brief_constraints', previous:$e);

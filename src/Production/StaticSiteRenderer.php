@@ -35,6 +35,7 @@ final class StaticSiteRenderer
             '<h2 id="sobre-title">Sobre '.$brand.'</h2><p>'.$description.'</p></div></section>' : '';
         $mode = $isOnepage ? 'onepage' : 'landing-page';
 
+        $privacy = PrivacyNotice::footer($brief->privacy);
         $html = <<<HTML
 <!doctype html>
 <html lang="pt-BR">
@@ -71,6 +72,10 @@ final class StaticSiteRenderer
     .benefits li { background: #fff; padding: 24px; border: 1px solid #e4eaf1; border-radius: 12px; box-shadow: 0 4px 20px rgba(16,37,57,.04); }
     .about { background: #edf3f9; }
     .contact { background: #fff; }
+    .site-privacy { overflow-wrap: anywhere; margin-top: 24px; }
+    .site-privacy nav { flex-wrap: wrap; gap: 6px 22px; }
+    .site-privacy a { padding-block: 12px; text-decoration: underline; }
+    .site-privacy h2 { font-size: 1.2rem; margin: 25px 0 6px; }
     footer { border-top: 1px solid #e4eaf1; padding: 28px 0; color: #57677b; font-size: .9rem; }
     @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
   </style>
@@ -103,7 +108,7 @@ final class StaticSiteRenderer
       </div>
     </section>
   </main>
-  <footer><div class="container">{$brand} — demonstração sem publicação e sem captação de dados.</div></footer>
+  <footer><div class="container">{$brand} — demonstração sem publicação e sem captação de dados.{$privacy}</div></footer>
 </body>
 </html>
 HTML;
