@@ -1,5 +1,10 @@
 # STATUS-ATUAL — Imagine Sites Engine
 
+**30/12/2026 — Padrão de privacidade para a entrega de sites**
+
+- O [padrão de privacidade e checklist de entrega](docs/SITES-LGPD-01-ENTREGA.md) orienta os agentes de briefing, criação, desenvolvimento e qualidade em todos os formatos. A instrução consta em [AGENTS.md](AGENTS.md).
+- Registro documental sobre a base `71b8ffe51139` de `dev`. A implementação nos geradores e a automação da conferência continuam pendentes. A revisão de cada versão exige evidência própria. Nenhum bloqueio operacional foi removido.
+
 **09/11/2026 — integração de desenvolvimento e entrega de critérios de homologação.**
 
 - `dev` consolidou F1-01..22 via PRs #24–#29, mantendo `main` intacta.
