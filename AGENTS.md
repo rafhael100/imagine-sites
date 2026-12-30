@@ -2,6 +2,14 @@
 
 Escopo: motor independente para Onepages e Landing Pages, produzidos e gerenciados pela Imagine. Cliente continua no Portal, sem editor self-service.
 
+## Privacidade em todo site entregue pela Imagine
+
+Inclua a estrutura de privacidade desde o modelo inicial de cada site completo, One Page, Landing Page ou loja virtual. Aplique o [padrão de privacidade e checklist de entrega](docs/SITES-LGPD-01-ENTREGA.md) em todas as páginas e em cada versão candidata à entrega. A regra vale também para novos formatos.
+
+Adapte a política e o painel de cookies ao cliente e às integrações reais. Mantenha opcionais desligados até a escolha, preserve as funções essenciais e permita recusar, configurar e revogar pelo rodapé. Se houver apenas recursos necessários, explique isso sem pedir uma permissão fictícia.
+
+Antes de recomendar a entrega, confira a rede e o armazenamento, teste em computador e celular e registre o resultado na revisão da versão. Se faltar evidência ou algum item aplicável falhar, mantenha a revisão pendente e indique a correção. O Portal mantém a responsabilidade pelo aceite e pela entrega oficial.
+
 ## Gates obrigatórios
 1. Trabalhar em branch isolada com PR draft. Sem merges/deploys automáticos, gastos, VPS, Cloudflare/DNS, APIs reais, segredos ou dados de clientes sem gate específico.
 2. Preservar legado Node/SQLite do Portal; extrair regras/casos de teste sem copiar SQL ou acoplar runtime legado.
