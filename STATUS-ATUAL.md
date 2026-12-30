@@ -1,5 +1,13 @@
 # STATUS-ATUAL — Imagine Sites Engine
 
+**30/12/2026 — Teste do gerador estático e da recomendação técnica**
+
+Base documental `6dcf234440e1`. Rodapé incluído em One Page e Landing Page. A ausência de perfil, de evidência das duas larguras ou de correspondência com a versão conferida bloqueia a recomendação. O motor inerte continua sem scripts, coleta ou integrações opcionais.
+
+- PHP 8.4 executou 16 suítes locais e a verificação F1-23 com o Portal `bf1b2794de4d` (17 verificações sintéticas). PostgreSQL F1-14 ficou fora deste ensaio.
+- `node tests/privacy-browser.cjs` conferiu links, conteúdo, largura, armazenamento e requisições em Chromium a 360 e 1366 px. Digests de teste iniciados por `2f3c6c5b50b8` e `5a57fd3c825e`.
+- Ainda é preciso vincular evidências confiáveis ao artefato publicado e testar o serviço integrado. Não há prova de contratação real, publicação ou entrega automática.
+
 **30/12/2026 — Padrão de privacidade para a entrega de sites**
 
 - O [padrão de privacidade e checklist de entrega](docs/SITES-LGPD-01-ENTREGA.md) orienta os agentes de briefing, criação, desenvolvimento e qualidade em todos os formatos. A instrução consta em [AGENTS.md](AGENTS.md).

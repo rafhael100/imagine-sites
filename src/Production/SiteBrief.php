@@ -20,6 +20,7 @@ final readonly class SiteBrief
         public string $description,
         public string $callToAction,
         public array $benefits,
+        public ?PrivacyNotice $privacy = null,
     ) {
         if (!in_array($productCode, ['onepage', 'landing_page'], true)) {
             throw new InvalidArgumentException('Unsupported Imagine Sites product.');
